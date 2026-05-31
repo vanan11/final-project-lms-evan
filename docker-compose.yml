@@ -1,0 +1,68 @@
+services:
+  web:
+    build: .
+    container_name: lms-web
+    command: python manage.py runserver 0.0.0.0:8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - redis
+      - mongodb
+      - rabbitmq
+
+  db:
+    image: postgres:15
+    container_name: postgres-db
+    environment:
+      POSTGRES_DB: lms
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7
+    container_name: redis-lms
+    ports:
+      - "6379:6379"
+
+  mongodb:
+    image: mongo:7
+    container_name: mongodb-lms
+    ports:
+      - "27017:27017"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq-lms
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  celery-worker:
+    build: .
+    container_name: celery-worker-lms
+    command: celery -A config worker -l info -P solo
+    depends_on:
+      - web
+      - rabbitmq
+      - redis
+
+  celery-beat:
+    build: .
+    container_name: celery-beat-lms
+    command: celery -A config beat -l info
+    depends_on:
+      - web
+      - rabbitmq
+      - redis
+
+  flower:
+    image: mher/flower
+    container_name: flower-lms
+    command: celery --broker=amqp://guest:guest@rabbitmq:5672// flower
+    ports:
+      - "5555:5555"
+    depends_on:
+      - rabbitmq
