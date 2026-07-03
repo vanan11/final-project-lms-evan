@@ -1,106 +1,172 @@
-# LMS Capstone Project
+# Simple LMS Extended Backend
 
-## Technologies
+Final Project Mata Kuliah Pemrograman Sisi Server (A11.54403)
 
-- Django
+## Project Description
+
+Project ini merupakan pengembangan Simple Learning Management System (LMS) sebagai tugas akhir mata kuliah Pemrograman Sisi Server.
+
+Sistem dikembangkan menggunakan Django dengan integrasi PostgreSQL, Redis, MongoDB, RabbitMQ, Celery, dan Flower untuk mendukung caching, analytics, asynchronous processing, dan monitoring backend.
+
+---
+
+## Technology Stack
+
+- Django 5.2
+- Django REST Framework
 - PostgreSQL
 - Redis
 - MongoDB
 - RabbitMQ
 - Celery
+- Celery Beat
 - Flower
+- Docker Compose
 
-## Redis Caching
+---
 
-- Course List Cache
-- Course Detail Cache
-- Cache Invalidation
-- Rate Limiting 60 requests/minute
+## Implemented Features
 
-## MongoDB
+### Core Features
 
-### Activity Log
+- Docker Compose Multi-Container
+- PostgreSQL Integration
+- Course REST API
+- Migration Support
 
-Stores user activities:
+### Performance & API Quality
 
-- VIEW_COURSE
+- Redis Caching for Course List and Detail
+- Cache Invalidation Strategy
+- API Rate Limiting (60 requests/minute)
 
-### Learning Analytics
+### Analytics & Activity Tracking
 
-Stores analytics data:
+- Activity Logging to MongoDB
+- Learning Analytics Collection
+- MongoDB Aggregation Report
 
-- course views
-- duration tracking
+### Async Processing & Notification
 
-### Aggregation Report
+- Generate Certificate Async
+- Export Report Async
+- Scheduled Task using Celery Beat
+- Flower Monitoring
 
-```javascript
-db.learning_analytics.aggregate([
-  {
-    $group: {
-      _id: "$course_title",
-      total_views: { $sum: 1 },
-      total_duration: { $sum: "$duration_seconds" }
-    }
-  }
-])
-```
+---
 
-## Celery Tasks
+## Run Project
 
-1. send_enrollment_email
-2. generate_certificate
-3. update_course_statistics
-4. export_course_report
-
-## Architecture Diagram
-
-```mermaid
-flowchart TD
-
-A[User]
-
-A --> B[Django API]
-
-B --> C[PostgreSQL]
-B --> D[Redis Cache]
-B --> E[MongoDB]
-
-B --> F[RabbitMQ]
-
-F --> G[Celery Worker]
-
-G --> D
-
-H[Flower]
-H --> G
-```
-
-## Redis Commands
-
-Check keys:
+Build Docker:
 
 ```bash
-docker exec -it redis-lms redis-cli
-KEYS *
+docker-compose up --build
 ```
 
-Check cache value:
+Run Migration:
 
 ```bash
-GET course_list
+docker exec -it lms-web python manage.py migrate
 ```
+
+Create Superuser:
+
+```bash
+docker exec -it lms-web python manage.py createsuperuser
+```
+
+---
+
+## API Endpoints
+
+Course List:
+
+```text
+http://localhost:8000/api/courses/
+```
+
+Course Detail:
+
+```text
+http://localhost:8000/api/courses/1/
+```
+
+Admin Panel:
+
+```text
+http://localhost:8000/admin/
+```
+
+---
 
 ## Monitoring
 
-Flower:
+Flower Dashboard:
 
+```text
 http://localhost:5555
+```
 
-RabbitMQ:
+RabbitMQ Management:
 
+```text
 http://localhost:15672
+```
 
-Username: guest
+Username:
 
-Password: guest
+```text
+guest
+```
+
+Password:
+
+```text
+guest
+```
+
+---
+
+## Docker Services
+
+| Service | Description |
+|----------|-------------|
+| web | Django Application |
+| db | PostgreSQL Database |
+| redis | Redis Cache |
+| mongodb | MongoDB Analytics |
+| rabbitmq | Message Broker |
+| celery-worker | Background Worker |
+| celery-beat | Scheduled Task |
+| flower | Celery Monitoring |
+
+---
+
+## Example Response
+
+First request:
+
+```json
+{
+    "source": "database"
+}
+```
+
+Second request:
+
+```json
+{
+    "source": "redis_cache"
+}
+```
+
+---
+
+## Author
+
+Gede Pradistya Evan Aryaputra
+
+NIM: A11.2023.14886
+
+Final Project – Pemrograman Sisi Server  
+Universitas Dian Nuswantoro
